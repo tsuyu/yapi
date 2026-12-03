@@ -30,8 +30,9 @@ placeholder with no value is left in the url rather than silently dropped, and
 the tab header flags how many are missing.
 
 **Headers** — table, plus one-click `Content-Type: application/json` and
-`Accept: application/json`. An explicit header always beats anything a body
-kind or auth mode would have set.
+`Accept: application/json`, and a `user-agent` picker: `default` (`yAPI/0.1`)
+or `dart` (`Dart/3.12 (dart:io)`). An explicit header always beats anything a
+body kind or auth mode would have set.
 
 **Cookies** — table, sent as a single `Cookie` header. One click copies
 `Set-Cookie` values from the last response into the table.

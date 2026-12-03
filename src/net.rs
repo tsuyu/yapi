@@ -669,6 +669,24 @@ mod tests {
     }
 
     #[test]
+    fn a_user_agent_row_replaces_the_default() {
+        let (port, server) = one_shot_server();
+        let spec = RequestSpec {
+            url: format!("localhost:{port}/"),
+            headers: vec![KeyVal {
+                on: true,
+                key: "User-Agent".into(),
+                value: "Dart/3.12 (dart:io)".into(),
+            }],
+            ..Default::default()
+        };
+        let _ = send_to(spec);
+        let seen = server.join().unwrap().to_ascii_lowercase();
+        assert!(seen.contains("user-agent: dart/3.12 (dart:io)"), "{seen}");
+        assert!(!seen.contains("yapi/"), "default agent still sent:\n{seen}");
+    }
+
+    #[test]
     fn path_params_and_cookies_reach_the_wire() {
         let (port, server) = one_shot_server();
         let spec = RequestSpec {

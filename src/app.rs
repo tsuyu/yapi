@@ -2040,6 +2040,7 @@ impl YapiApp {
                         if ui.small_button("+ accept").clicked() {
                             push_header(&mut self.cur.headers, "Accept", "application/json");
                         }
+                        user_agent_picker(ui, &mut self.cur.headers);
                     });
                     kv_editor(ui, "headers", &mut self.cur.headers);
                 }
@@ -3609,6 +3610,43 @@ fn push_header(headers: &mut Vec<KeyVal>, key: &str, value: &str) {
             value: value.to_owned(),
         });
     }
+}
+
+/// What `dart:io`'s `HttpClient` sends when the app does not set its own.
+const DART_USER_AGENT: &str = "Dart/3.12 (dart:io)";
+
+/// Pick the `User-Agent` sent with this request. The choice is an ordinary
+/// header row, so saving, curl export and codegen carry it with no extra work.
+fn user_agent_picker(ui: &mut egui::Ui, headers: &mut Vec<KeyVal>) {
+    let is_agent = |h: &KeyVal| h.key.trim().eq_ignore_ascii_case("user-agent");
+    let current = headers.iter().find(|h| h.active() && is_agent(h));
+    let selected = match current {
+        None => "default",
+        Some(h) if h.value == DART_USER_AGENT => "dart",
+        Some(_) => "custom",
+    };
+    let (is_default, is_dart) = (current.is_none(), selected == "dart");
+
+    ui.label("user-agent");
+    egui::ComboBox::from_id_salt("user_agent_pick")
+        .selected_text(selected)
+        .show_ui(ui, |ui| {
+            if ui
+                .selectable_label(is_default, "default")
+                .on_hover_text("yAPI/0.1")
+                .clicked()
+            {
+                headers.retain(|h| !is_agent(h));
+            }
+            if ui
+                .selectable_label(is_dart, "dart")
+                .on_hover_text(DART_USER_AGENT)
+                .clicked()
+            {
+                headers.retain(|h| !is_agent(h));
+                push_header(headers, "User-Agent", DART_USER_AGENT);
+            }
+        });
 }
 
 fn kv_editor(ui: &mut egui::Ui, id: &str, rows: &mut Vec<KeyVal>) {
